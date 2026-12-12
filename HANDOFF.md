@@ -25,6 +25,12 @@ are packaged in the local verified archive
 (12,392,787 bytes; SHA-256
 `a32eacc5d11a9034294a82c0d388cf5b88e0802ba897026f36418cef7287b53f`).
 The archive was independently read back and each entry was hash-checked.
+The same archive is available on Google Drive:
+[rf-knots-handoff-20261212-checkpoints-and-receipts.tar.gz](https://drive.google.com/file/d/1Yo5iwHA985NTOiWEMAiqIFLvfX_PYwXU/view?usp=drivesdk)
+in `Research/RF-Knots/Project-Files/artefacts`. Drive metadata confirms
+the exact byte count and SHA-256 above, with owner-only access. Download
+and verify the archive before extracting it into the repository root;
+do not overwrite mismatching existing artifacts.
 Detailed machine-readable paths and hashes, including the pinned source
 files, are in [handoff/2026-12-12.json](handoff/2026-12-12.json).
 
@@ -85,8 +91,10 @@ included in this Git hand-off. Do not commit them incidentally.
 
 This repository intentionally excludes generated `artifacts/` from
 Git. The pushed code, pinned contracts and hand-off document do **not**
-carry the large data tree. Transfer it from the old Mac to the new
-computer (approximately 69 GiB on the source filesystem). Keep paths
+carry the large data tree. A complete copy from the old Mac to the new
+computer (approximately 69 GiB on the source filesystem) is the
+conservative archival option, **not a demonstrated minimum for training**.
+Keep paths
 relative to the repository root unchanged; in particular preserve
 `artifacts/compact-storage-v31/store.sqlite3` and its committed
 metadata, frozen banks, protected registry, source specs, native
@@ -95,8 +103,28 @@ snapshot; the relevant training processes have stopped. The compact
 store is approximately 11.8 GB by itself and must not be omitted,
 because many historical artifact paths are virtualized through its
 common reader. A small checkpoint archive alone is **not** enough for
-a training restart. Neither artifact transfer nor installation on the
-other machine has yet been performed.
+a training restart. Only the 12.4 MB archive above has been uploaded to
+Drive; the bulk data and destination installation have not been transferred.
+
+For the second-week no-KL continuation, the essential distinction is:
+
+- Resume the full round-095 checkpoint, its data cursor, the frozen four
+  validation panels and final-test panel, and the interrupted-round receipts.
+- The current runner also explicitly reads the frozen F checkpoint/receipt,
+  current training REF, native and MAIN manifests, and source spec 203.
+  The three frozen training banks are `continuous-additive-f-bank-v59`,
+  `connected-learning-live-v33-prefix-v1/main-intake-005479-005482/bank`,
+  and `random-TRAIN-stream-v33-prefix-v1/window-003329-003332/bank`.
+  The ownership registry `rollout-ownership-v33-staged-001/registry.json`
+  verifies its pinned inputs and reconstructs protected state/group coverage;
+  all such dependencies and virtualized bank rows must be accessible.
+- D and E are small historical comparators, not the next optimizer state.
+  Old search outputs, previous source-generation windows, rejected candidates
+  and unrelated studies need not all be copied merely because they exist.
+  Preserve their original evidence on the old machine or archival storage.
+  A smaller transfer is viable only after checking its full dependency closure
+  and running the read-only preflight on the destination without access to
+  the omitted artifacts. No such reduced bundle has yet been verified.
 
 For example, from the destination computer with the old Mac accessible
 over SSH (replace the placeholder with its login/hostname):
