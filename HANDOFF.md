@@ -4,6 +4,37 @@
 RF Knots model-training hand-off, not the independent MCTS experiment in
 `pgx-mcts-bench/HANDOFF.md`.
 
+## Migration update — verified compact resume kit (2026-12-12)
+
+**Use the [resume kit on Google Drive](https://drive.google.com/drive/folders/1KCmUEqM8qi-UtXLsDNnwwjRQk1I_xc6J),
+not a 69 GiB transfer, for the current no-KL continuation.**
+[resume-materialized-v2.tar.zst](https://drive.google.com/file/d/1bdS2z2CdW2MPIRBQcjo7PUTB3wcH-p-f/view?usp=drivesdk)
+is 95,322,730 bytes, SHA-256
+`2834b218bf351e7a920cf5ca6a1b2e88293c88b04a3e9a979945db10bac9cfe6`.
+All 42,613 files were independently checked against the staged/source data;
+the materialized archive contains the three frozen banks and required model,
+ownership, panel and training-state dependencies as ordinary files, without
+the historical CAS database. Drive size and SHA-256 were verified.
+
+The original read-only preflight passed, and a clean Git staging tree using
+only those materialized artifacts passed the relocated read-only preflight
+with the old artifact tree inaccessible: step 4508968 and 71 AdamW states,
+cursor 4519464. Historical absolute-path pin names require a host relocation
+review if the checkout path changes. The kit README and diagnostic script
+describe the exact check; they are not a training launcher. On extraction,
+use ordinary `scripts/no_kl_week_four_panels_v1.py check` rather than the
+compact adapter (which requires the legacy database).
+
+Historical evidence is separately archived under
+[uncertain-history](https://drive.google.com/drive/folders/1Qs04wLKPfWYZR_HMBESFms92aM36qmwn).
+The first three metadata archives cover 27.20 GiB and 6,206 original files;
+all members and remote parts were hash-verified. 6,186 original files were
+then removed locally, with 20 protected/current files retained. Read the
+Drive README, inventories and removal receipt. The original 69 GiB tree is
+no longer all present locally: restoring complete history requires the cold
+archives, not just `rsync` from the old Mac. Larger historical uploads must
+have their own verified completion receipts before their originals are erased.
+
 ## What to resume
 
 | Checkpoint | Model step | SHA-256 | Role |
@@ -91,20 +122,20 @@ included in this Git hand-off. Do not commit them incidentally.
 
 This repository intentionally excludes generated `artifacts/` from
 Git. The pushed code, pinned contracts and hand-off document do **not**
-carry the large data tree. A complete copy from the old Mac to the new
-computer (approximately 69 GiB on the source filesystem) is the
-conservative archival option, **not a demonstrated minimum for training**.
-Keep paths
+carry the historical data tree. The original full archival tree was
+approximately 69 GiB and is now partly stored in the verified cold archives.
+The materialized resume kit above is the preferred transfer for current
+training. If reconstructing the old full research tree, keep paths
 relative to the repository root unchanged; in particular preserve
 `artifacts/compact-storage-v31/store.sqlite3` and its committed
 metadata, frozen banks, protected registry, source specs, native
 manifests, and old completed experiments. Do not export a live SQLite
 snapshot; the relevant training processes have stopped. The compact
-store is approximately 11.8 GB by itself and must not be omitted,
-because many historical artifact paths are virtualized through its
-common reader. A small checkpoint archive alone is **not** enough for
-a training restart. Only the 12.4 MB archive above has been uploaded to
-Drive; the bulk data and destination installation have not been transferred.
+store is approximately 11.8 GB by itself and is necessary to reconstruct
+historical virtualized artifact paths through its common reader. A small
+checkpoint-only archive is **not** enough for a training restart; use the
+separate verified materialized resume kit. No destination installation or
+training restart has yet been performed.
 
 For the second-week no-KL continuation, the essential distinction is:
 
@@ -122,12 +153,13 @@ For the second-week no-KL continuation, the essential distinction is:
   Old search outputs, previous source-generation windows, rejected candidates
   and unrelated studies need not all be copied merely because they exist.
   Preserve their original evidence on the old machine or archival storage.
-  A smaller transfer is viable only after checking its full dependency closure
-  and running the read-only preflight on the destination without access to
-  the omitted artifacts. No such reduced bundle has yet been verified.
+  The smaller kit passed an isolated read-only check on the old host;
+  repeat verification on the destination before launching recovery.
 
-For example, from the destination computer with the old Mac accessible
-over SSH (replace the placeholder with its login/hostname):
+For archival recovery only, the remaining local artifacts may also be copied
+from the old Mac over SSH (replace the placeholder with its login/hostname).
+Combine the verified Drive archives to reconstruct the removed history;
+the following command alone is no longer a full historical transfer:
 
 ```bash
 # In the rf-knots checkout on the destination:
@@ -152,15 +184,16 @@ contains old paths; do not replay it on another host.
 1. Verify hand-off JSON file hashes and the preserved first-week
    hand-off, second-week STARTED, PROTOCOL and OS_EXIT.
 2. Reproduce the Python 3.12/Torch environment on the new host, including
-   sibling `pgx-mcts-bench/src` on PYTHONPATH. Use the common compact
-   reader, not a destructive migration or mass restore.
+   sibling `pgx-mcts-bench/src` on PYTHONPATH. For the materialized kit use
+   ordinary reads; for a legacy CAS restore use the common compact reader,
+   not a destructive migration or mass restore.
 3. After data transfer, run the existing read-only input and full-state
    preflight:
 
 ```bash
 PYTHONDONTWRITEBYTECODE=1 .venv/bin/python scripts/no_kl_week_four_panels_v1.py verify-inputs
 PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=src:scripts:../pgx-mcts-bench/src \
-  .venv/bin/python scripts/run_compact_v31a.py scripts/no_kl_week_four_panels_v1.py check
+  .venv/bin/python scripts/no_kl_week_four_panels_v1.py check
 ```
 
    These verify the original inputs and restore full state in memory
