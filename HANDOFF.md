@@ -49,12 +49,21 @@ must not be relaunched against this intentionally cleared tree. The original
 not by `rsync` from the old Mac.
 
 The [UnknotDB local evidence and Q254 model archive](https://drive.google.com/drive/folders/12MrhbV7NXMcZdlrmkRXgQQ5EjPapDaa8)
-is separately verified complete (8 parts); its local files remain unchanged.
+is separately verified complete (8 parts). With user authorization, 4,548
+cloud-verified ignored local output files were subsequently removed; 55
+Git-tracked reports and the local Q254 model were retained.
 The independent [pgx-mcts-bench source patch](https://drive.google.com/drive/folders/1AdV85yPA5lE2KWdorCQQTdoMUMMbbGM-)
 preserves 43 uncommitted tracked modifications from 9aff7f7; it passed
-`git apply --check` in a clean copy. The separate approximately 8.3 GiB PGX
-artifact tree is **not** included in these RF Knots archives. Preserve it
-before wiping all knot-related data on the old Mac.
+`git apply --check` in a clean copy. The complete approximately 8.3 GiB PGX
+artifact tree and obsolete `archive/pre-semantic-moves-v1` payload are now
+separately archived in [pgx-historical-artifacts](https://drive.google.com/drive/folders/1H0ntKOZxRCdDNTm1LMfQOb-3vI-a3nt2),
+with README, inventories, SHA-256 and verified completion/removal receipts.
+The two original ignored payloads (44,869 files) were removed after exact
+local and Drive verification; the seven small tracked historical files and
+all 43 previously modified PGX source files are unchanged. The local Python
+virtual environments and UnknotDB Rust build caches were removed as
+reproducible files, not as source data. After this additional cleanup the
+old Mac had 101 GiB free. Recreate the environment on the destination.
 
 **Additional PGX runtime dependencies:** the four original focused-successor
 files requested by the receiving Mac are now separately packaged in
