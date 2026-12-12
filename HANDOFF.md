@@ -29,11 +29,32 @@ Historical evidence is separately archived under
 [uncertain-history](https://drive.google.com/drive/folders/1Qs04wLKPfWYZR_HMBESFms92aM36qmwn).
 The first three metadata archives cover 27.20 GiB and 6,206 original files;
 all members and remote parts were hash-verified. 6,186 original files were
-then removed locally, with 20 protected/current files retained. Read the
-Drive README, inventories and removal receipt. The original 69 GiB tree is
-no longer all present locally: restoring complete history requires the cold
-archives, not just `rsync` from the old Mac. Larger historical uploads must
-have their own verified completion receipts before their originals are erased.
+then removed locally, with 20 protected/current files initially retained.
+The remaining historical archives were also fully hash-verified on Drive:
+
+| Cold archive | Parts | Status |
+|---|---:|---|
+| [Compact store v31](https://drive.google.com/drive/folders/1uegdpKxxo7MTc6KmknL9fbgz49DzUd2f) | 62 | Verified complete, local 11 GiB database removed |
+| [MAIN/random search and source evidence](https://drive.google.com/drive/folders/1q31jyy_Yeok7m5x5N5fFAMnHJg5-NEt-) | 24 | Verified complete, local originals removed |
+| [Other historical experiments](https://drive.google.com/drive/folders/1lHJJE4u-slyPnizVsGZdN89SDlanLBja) | 47 | Verified complete, local originals removed |
+
+The [migration index and README](https://drive.google.com/drive/folders/1fL6jFRTLRfVA9023JNnIo1iX6b17JBDY)
+link to all complete archive receipts, inventories and instructions for joining
+parts. The old `artifacts/` tree is now **28 MiB**, 45 files (small checkpoint
+and stop evidence copies, tracked protocol files, old CAS metadata). Exactly
+279,732 cloud-verified original files, 73,593,597,952 allocated bytes, were
+removed. Free space measured after cleanup: 94 GiB. The old training runtime
+must not be relaunched against this intentionally cleared tree. The original
+69 GiB historical tree can be reconstructed only from the cold archives,
+not by `rsync` from the old Mac.
+
+The [UnknotDB local evidence and Q254 model archive](https://drive.google.com/drive/folders/12MrhbV7NXMcZdlrmkRXgQQ5EjPapDaa8)
+is separately verified complete (8 parts); its local files remain unchanged.
+The independent [pgx-mcts-bench source patch](https://drive.google.com/drive/folders/1AdV85yPA5lE2KWdorCQQTdoMUMMbbGM-)
+preserves 43 uncommitted tracked modifications from 9aff7f7; it passed
+`git apply --check` in a clean copy. The separate approximately 8.3 GiB PGX
+artifact tree is **not** included in these RF Knots archives. Preserve it
+before wiping all knot-related data on the old Mac.
 
 ## What to resume
 
