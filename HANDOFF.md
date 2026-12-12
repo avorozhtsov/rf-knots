@@ -56,6 +56,15 @@ preserves 43 uncommitted tracked modifications from 9aff7f7; it passed
 artifact tree is **not** included in these RF Knots archives. Preserve it
 before wiping all knot-related data on the old Mac.
 
+**Additional PGX runtime dependencies:** the four original focused-successor
+files requested by the receiving Mac are now separately packaged in
+[pgx-resume-dependencies](https://drive.google.com/drive/folders/1e2tTzXGrso-c9_4qhENYMvEU22DSww9r).
+The archive `pgx-focused-successor-resume-inputs.tar.gz` is 14,585,922 bytes,
+SHA-256 `bec335038a7b934ef89f90dcbd9bfcb6bde0b9fa81234bbb9e3f5d188f554f5e`.
+Download and verify it, then extract at the **pgx-mcts-bench** repository root;
+all four paths and hashes are preserved in the accompanying `SHA256SUMS`.
+This is a targeted runtime-input archive, not the full historical PGX tree.
+
 ## What to resume
 
 | Checkpoint | Model step | SHA-256 | Role |
