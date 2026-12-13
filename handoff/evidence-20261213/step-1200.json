@@ -1,0 +1,24 @@
+{
+ "step": 1200,
+ "signal": 1228800,
+ "config": {
+  "seed": 20261213192,
+  "B": 1024,
+  "N": 1228800,
+  "device": "mps",
+  "torch": "2.13.0",
+  "data": "9433c10984cd2c138d46a707188fe0429c0dab047a3554806d5e264b8d3c76c8",
+  "code": {
+   "train.py": "8352d7c73fcbd51d2f8ac8f8b643c2aed45876ef10965a83e66ac23be5cded65",
+   "model.py": "3688d4bb1c2233babf6ee733d74cebf2c40890ee80b267a7d46b5c5c5ab843ee",
+   "protocol.md": "629be100270a649e40bfb9a88fbb39c9a2676424b1f53eb7db821324b9457694",
+   "generate.cpp": "0a3204d4360de8c12f894750ec1d63e065e02cb6d60664ccfcd33c77129881f4",
+   "panel.py": "c1cb5c35b5c4cf3019c33eae745ac784b7907829107c37f0d3e503f6db18d268"
+  }
+ },
+ "mean_loss": 2.083022356033325,
+ "min_grad": 1.1210213415324688e-06,
+ "seconds": 109.28161837499647,
+ "restart": 0,
+ "sha": "a4c4f521597fd6883e667ca5ad2dde9184967beb920dfc53e41d35a9097ccb00"
+}

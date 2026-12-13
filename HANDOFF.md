@@ -1,243 +1,83 @@
-# RF Knots — hand-off to a larger computer (2026-12-12)
+# RF Knots · 13 декабря 2026 · ПАУЗА БЕЗ СРОКА
 
-**State: intentionally stopped for machine transfer.** This is the current
-RF Knots model-training hand-off, not the independent MCTS experiment in
-`pgx-mcts-bench/HANDOFF.md`.
+**Возобновлять только по прямой команде пользователя.** Остановлены обучение F, его валидация и ожидавший диспетчер. Задания launchd выгружены, трёхчасовая проверка RF Knots round check-in приостановлена. Не загружать старые plist. На момент остановки отдельный эксперимент Lane Attention уже завершился. Следующая выборка пока только спроектирована.
 
-## Migration update — verified compact resume kit (2026-12-12)
+[План большого датасета](handoff/NEXT_DATASET.md) · [Проверка раундов F](handoff/2026-12-13.json) · [Проверка маршрутов](handoff/routes-2026-12-13.json) · [История переноса с прежнего Mac](handoff/2026-12-12.md)
 
-**Use the [resume kit on Google Drive](https://drive.google.com/drive/folders/1KCmUEqM8qi-UtXLsDNnwwjRQk1I_xc6J),
-not a 69 GiB transfer, for the current no-KL continuation.**
-[resume-materialized-v2.tar.zst](https://drive.google.com/file/d/1bdS2z2CdW2MPIRBQcjo7PUTB3wcH-p-f/view?usp=drivesdk)
-is 95,322,730 bytes, SHA-256
-`2834b218bf351e7a920cf5ca6a1b2e88293c88b04a3e9a979945db10bac9cfe6`.
-All 42,613 files were independently checked against the staged/source data;
-the materialized archive contains the three frozen banks and required model,
-ownership, panel and training-state dependencies as ordinary files, without
-the historical CAS database. Drive size and SHA-256 were verified.
+Цель проекта — найти проверяемые пути между узлами и к нулевому узлу, минимизируя выбранную стоимость CC, L10 или L1000. Главная практическая проверка — улучшение опубликованной верхней границы u(K) с независимым воспроизведением всех ходов. В этом файле разделены три задачи с разными критериями успеха.
 
-The original read-only preflight passed, and a clean Git staging tree using
-only those materialized artifacts passed the relocated read-only preflight
-with the old artifact tree inaccessible: step 4508968 and 71 AdamW states,
-cursor 4519464. Historical absolute-path pin names require a host relocation
-review if the checkout path changes. The kit README and diagnostic script
-describe the exact check; they are not a training launcher. On extraction,
-use ordinary `scripts/no_kl_week_four_panels_v1.py check` rather than the
-compact adapter (which requires the legacy database).
+## 1. Откуда продолжать F
 
-Historical evidence is separately archived under
-[uncertain-history](https://drive.google.com/drive/folders/1Qs04wLKPfWYZR_HMBESFms92aM36qmwn).
-The first three metadata archives cover 27.20 GiB and 6,206 original files;
-all members and remote parts were hash-verified. 6,186 original files were
-then removed locally, with 20 protected/current files initially retained.
-The remaining historical archives were also fully hash-verified on Drive:
+Рабочий каталог — корень rf-knots. Серия `artifacts/F-no-KL-week-four-panels-v1-recovery-v2/`. Остановка 13 декабря в 12:14 UTC во время валидации. Журнал завершения содержит предупреждение Python о пяти семафорах. Проверено, что воркеров больше нет.
 
-| Cold archive | Parts | Status |
-|---|---:|---|
-| [Compact store v31](https://drive.google.com/drive/folders/1uegdpKxxo7MTc6KmknL9fbgz49DzUd2f) | 62 | Verified complete, local 11 GiB database removed |
-| [MAIN/random search and source evidence](https://drive.google.com/drive/folders/1q31jyy_Yeok7m5x5N5fFAMnHJg5-NEt-) | 24 | Verified complete, local originals removed |
-| [Other historical experiments](https://drive.google.com/drive/folders/1lHJJE4u-slyPnizVsGZdN89SDlanLBja) | 47 | Verified complete, local originals removed |
+| Поле | Зафиксированное значение |
+|---|---|
+| Последний принятый | `round-027/accepted.pt`, шаг 4 510 120 |
+| SHA-256 | `31b731259aa0f6bdf9b2cc4dcd4a5970ada4250097f5463a0fb8be07dfe87f50` |
+| Последнее решение | 028, отклонён (`round-028/DECISION.json`), следующий data_cursor **4 523 048** |
+| Прерванное назначение | 029 (`round-029/STARTED.json`), цикл 8, validation-03, seeds 2026112806 и 2026112807 |
+| AdamW | Восстановлены 71 состояние, обе группы моментов проверены на размер и конечность, вторые моменты неотрицательны. Счётчики 66 × 4 510 120, 4 × 4 406 600, 1 × 1 347 236. Не выравнивать их вручную. |
 
-The [migration index and README](https://drive.google.com/drive/folders/1fL6jFRTLRfVA9023JNnIo1iX6b17JBDY)
-link to all complete archive receipts, inventories and instructions for joining
-parts. The old `artifacts/` tree is now **28 MiB**, 45 files (small checkpoint
-and stop evidence copies, tracked protocol files, old CAS metadata). Exactly
-279,732 cloud-verified original files, 73,593,597,952 allocated bytes, were
-removed. Free space measured after cleanup: 94 GiB. The old training runtime
-must not be relaunched against this intentionally cleared tree. The original
-69 GiB historical tree can be reconstructed only from the cold archives,
-not by `rsync` from the old Mac.
+Аудит пересчитал 7 168 записей по 28 полным раундам, сверил назначения, последовательность шагов, SHA-256 принятых состояний и все решения. Приняты 3, 4, 7, 13, 15, 17, 18, 19 и 27. На каждой панели было семь сравнений, принято соответственно 3, 2, 2 и 2. В раунде 27 на панели 01 число решений из 64 изменилось с 12 до 12 для L10 и с 13 до 16 для L1000. В 28 на панели 02 — с 18 до 12 и с 18 до 11. Разные панели и повторный отбор на них не дают оценки суммарного прироста. Финальный тест этой серии не проводился.
 
-The [UnknotDB local evidence and Q254 model archive](https://drive.google.com/drive/folders/12MrhbV7NXMcZdlrmkRXgQQ5EjPapDaa8)
-is separately verified complete (8 parts); its local files remain unchanged.
-The independent [pgx-mcts-bench source patch](https://drive.google.com/drive/folders/1AdV85yPA5lE2KWdorCQQTdoMUMMbbGM-)
-preserves 43 uncommitted tracked modifications from 9aff7f7; it passed
-`git apply --check` in a clean copy. The separate approximately 8.3 GiB PGX
-artifact tree is **not** included in these RF Knots archives. Preserve it
-before wiping all knot-related data on the old Mac.
+**029 не имеет решения.** Есть TRAIN.json на 128 обновлений и 182 из 256 записей валидации, из них 88 полных пар. Кандидат шага 4 510 248 в памяти утрачен. Каталог оставить как свидетельство прерывания. Не выбирать по частичным данным.
 
-**Additional PGX runtime dependencies:** the four original focused-successor
-files requested by the receiving Mac are now separately packaged in
-[pgx-resume-dependencies](https://drive.google.com/drive/folders/1e2tTzXGrso-c9_4qhENYMvEU22DSww9r).
-The archive `pgx-focused-successor-resume-inputs.tar.gz` is 14,585,922 bytes,
-SHA-256 `bec335038a7b934ef89f90dcbd9bfcb6bde0b9fa81234bbb9e3f5d188f554f5e`.
-Download and verify it, then extract at the **pgx-mcts-bench** repository root;
-all four paths and hashes are preserved in the accompanying `SHA256SUMS`.
-This is a targeted runtime-input archive, not the full historical PGX tree.
+### После явного разрешения
 
-## What to resume
+1. Сначала выполнить проверки ниже, сверить старые пины, версии, входные банки и отсутствие дублирующего воркера. Сохранить старые каталоги. Скрипт `scripts/restart_no_kl_round025.py` рассчитан на 24 решения. Для следующей попытки нужен отдельный контроллер с проверкой всех 28 решений и отдельным выходным каталогом. Не менять состав `artifacts/*/panel.json`, который проверяет процедура владения данными.
+2. Исходный срок **19 декабря 2026, 17:28:03 UTC**. Пауза не сдвигает срок. Новые раунды исходной серии нельзя начинать в последние три часа. После истечения окна сохранить серию как незавершённую, для продолжения согласовать новый протокол с собственной датой и журналом. Не выдавать его за исходную неделю.
+3. Если повторяется 029, загрузить полное состояние 027, включая вспомогательную голову, AdamW и RNG. Взять курсор из 028. KL = 0, aux = 0,1. Сопоставить все 128 выборок с исходными draws (`round-029/TRAIN.json`), включая source, root и path. При несовпадении остановить сравнение. Полностью повторить парную валидацию на прежнем назначении. Не смешивать две попытки.
+4. Четыре панели по замороженному расписанию. На раунд 32 корня × 2 seed × 2 цены × 2 модели, 8 CPU-процессов по одному потоку, до 30 CPU-секунд и 4 096 симуляций на запуск. Дельты — число решённых кандидатом минус число решённых родителем. Принимать при `min(Δ10, Δ1000) >= 0 and max(Δ10, Δ1000) > 0`. Продвигать курсор на 128 после полного решения, включая отклонение. Шаг принятой модели растёт только при принятии.
+5. Напоминание `a624d6fc-5926-4533-ad28-0fbb4f2b602e` оставлено на паузе. При возобновлении проверить его пути и условия остановки перед включением.
 
-| Checkpoint | Model step | SHA-256 | Role |
-|---|---:|---|---|
-| D | 3907511 | `19bebeeb8fc9ad39bc51d925ddb5b6bb38546f1737f1b0de57fc97d14f69762c` | Frozen historical comparator |
-| E | 4233296 | `162c5a6dbcbc5daab20a7be145cc1b7a1b33437acc4a1c3d42e15aef6ec6a2bc` | Frozen historical comparator |
-| F | 4506280 | `180e47cf0b3d1ce89a9827e33196daeb05716acf9254a1e8efe96047e0fdbaf5` | Native lineage, intentionally paused |
-| Week 1, round 095 | **4508968** | `fa67496b91e1d54000865787f48933ff4b0372f5b4a35d2759a7677dd7d4d71d` | **Resume anchor for no-KL training** |
+## 2. Маршруты к заданному представлению B
 
-The resume anchor is the full saved
-`artifacts/F-no-KL-week-v2-recovery-v2/round-095/accepted.pt`,
-including the optimizer (71 AdamW parameter states), RNG and EMA. **Next
-data cursor: 4519464**, separate from the model step. Do not restore
-only inference weights or reset AdamW, RNG, data cursor or absolute phase.
+Основной кандидат — [Lane Attention](research/lane-attention-v1/model.py), отдельно от F. На входе два знаковых слова кос одинаковой длины и числа нитей. Модель сопоставляет циклические сдвиги, обменивается признаками вдоль нитей и соседних позиций. Три локальных остаточных блока, два прохода по графу, ширина 48, 140 627 параметров. Общий вектор направления сравнивается с контекстным вектором каждого допустимого хода через косинусное сходство с добавочным смещением. Это приближение к идее milestone(A→B,X) через ход, без отдельного полного кодирования каждого X.
 
-All four checkpoint files, frozen rotating panel inputs and stop receipts
-are packaged in the local verified archive
-`artifacts/handoff-20261212/checkpoints-and-receipts.tar.gz`
-(12,392,787 bytes; SHA-256
-`a32eacc5d11a9034294a82c0d388cf5b88e0802ba897026f36418cef7287b53f`).
-The archive was independently read back and each entry was hash-checked.
-The same archive is available on Google Drive:
-[rf-knots-handoff-20261212-checkpoints-and-receipts.tar.gz](https://drive.google.com/file/d/1Yo5iwHA985NTOiWEMAiqIFLvfX_PYwXU/view?usp=drivesdk)
-in `Research/RF-Knots/Project-Files/artefacts`. Drive metadata confirms
-the exact byte count and SHA-256 above, with owner-only access. Download
-and verify the archive before extracting it into the repository root;
-do not overwrite mismatching existing artifacts.
-Detailed machine-readable paths and hashes, including the pinned source
-files, are in [handoff/2026-12-12.json](handoff/2026-12-12.json).
+[Протокол](research/lane-attention-v1/protocol.md) · [Данные](handoff/evidence-20261213/audit.log) · [Последнее состояние](handoff/evidence-20261213/step-1200.json). Один запуск Apple Metal, seed 20261213192, 1 200 шагов AdamW по 1 024, 109 с. Проверены 24 сохранённых состояния с AdamW и минимальные градиенты логитов по пакетам. Все 1 228 800 разных пар дали сигнал. Финальный SHA-256 `a4c4f521597fd6883e667ca5ad2dde9184967beb920dfc53e41d35a9097ccb00`.
 
-## Stop evidence (second week)
+### Что удалось подтвердить повторно
 
-- The local LaunchAgent `org.rfknots.no-kl-week-four-panels-v1` launched
-  successfully; parent PID 3651, worker PID 3652.
-- First round was started at 2026-12-12 17:28:03 UTC. Fixed experiment
-  deadline: 2026-12-19 17:28:03 UTC (Unix 1797701283.4652312).
-- User asked to stop the local process for migration. Worker received
-  SIGTERM; actual parent wait receipt is raw status 15, exit code -15.
-  Both processes were confirmed absent. This is intentional, not a
-  training failure or successful completion of the week.
-- Round 001 has STARTED.json only. No TRAIN.json, validation cells,
-  DECISION.json or accepted checkpoint. In-memory partial training was
-  not durable and receives no credit. The frozen assignment remains
-  validation-01, seeds 2026112802/2026112803, data cursor 4519464.
-- Preserve the entire interrupted directory unchanged. Do not delete its
-  STARTED/OS_EXIT or invoke the one-shot `launch` again. A continuation
-  needs a new versioned recovery namespace and runner, with the frozen
-  assignment reused, the same parent and cursor, and the original
-  deadline. If starting a **new** seven-day experiment after that
-  deadline, record explicit authorization and a separate protocol.
-- Local scheduled automation is PAUSED; no automatic relaunch.
-  The original native V33 F/REF/MAIN remains paused and is not G.
+Проверены обе стороны 232 пар на 5–8 нитях, длины 14–35. Для каждого найденного пути заново проверены допустимость переходов, конец с точностью до циклического сдвига и стоимость. Реализация ходов отдельная, код для сигнатуры общий. Минимальность CC подтверждается достижением [нижней границы по разности сигнатур](https://msp.org/agt/2014/14-2/agt-v14-n2-p05-p.pdf#page=15) |σ(A) − σ(B)| / 2. Оптимальность числа остальных ходов не установлена. Поиск не перезапускался, пропуски взяты из журналов.
 
-## Scientific protocol and last result
+| Критерий | Lane | Циклический Hamming | Замороженная Cyclic с адаптацией |
+|---|---:|---:|---:|
+| Найден путь, из 464 | 453 | 394 | 370 |
+| Минимум CC, из 464 | 453 | 377 | 336 |
+| Минимум в обе стороны, из 232 | 223 | 175 | 142 |
+| CC = 2, из 348 направлений | 342 | 284 | 245 |
+| CC = 3, из 60 | 57 | 46 | 47 |
+| CC = 4, из 46 | 44 | 40 | 35 |
+| CC = 5, из 10 | 10 | 7 | 9 |
 
-Week 1: 100 audited selection decisions, 21 accepts; rounds 055/056
-were interrupted and excluded. Last accepted round 095 advanced F by
-2688 optimizer updates. Separate held-out test (32 runs per arm and
-weight): L10 6/32 → 9/32, L1000 6/32 → 9/32, three newly solved and
-zero newly unsolved in each weight. Descriptive results on a small
-fixed panel, not a universal improvement claim.
+Ширина луча 4, до 64 раскрытий и 17 слоёв. Время вычислений различалось. При общем успехе с Hamming на 391 направлении Lane дешевле в 19 случаях, равноценна в 372 и дороже в 0. Большая часть выигрыша приходится на найденные решения. Поиск шёл с L1000. L10 здесь получена переоценкой тех же путей. Отдельного теста политики L10 в этом опыте нет.
 
-Week 2: KL=0, auxiliary=0.1, 128 updates per proposal, same full-vector
-50:50 source balance and one AdamW. Four frozen validation panels,
-32 roots × 2 paired seeds = 64 runs **per checkpoint and weight**;
-one panel chosen before training, shuffled without repetition in each
-four-round cycle. Compare parent and candidate on identical panel and
-seeds. Accept if either L10 or L1000 improves and neither declines;
-otherwise retain the parent full checkpoint including optimizer state.
-Do not train on validation or final-test fixtures. Final test is a
-separate frozen panel and distinct seeds, used only after selection
-closes. Maintain the original 30 CPU seconds/4096 simulations per
-cell, one CPU thread per search, and disk floor 16 GiB launch/12 GiB
-runtime until a different protocol is explicitly authorized. Separate
-parallelism or new compute settings must not silently alter the paired
-comparison budget.
+**Ограничение переноса.** В 213 из 232 опорных путей ровно десять ходов без CC. В обучении и тесте переключения сгруппированы между двумя сериями перестановок. Исключены 899 конкретных слов с учётом вращения. У 166 пар оба отпечатка узлов встречались в обучении, у 54 один, у 12 ни одного. Lane решила последние 24 направления, но это лишь 12 пар. Даже отличный счёт здесь совместим с распознаванием способа генерации задач. Изменились и данные, и архитектура, вклад каждого изменения неизвестен.
 
-## Moving to the other computer
+## 3. Свободное развязывание и u(K)
 
-The three sibling repositories are `rf-knots`, `pgx-mcts-bench` and
-`unknotdb`. The latter two checkout identities are recorded in the
-JSON hand-off. The required `pgx-mcts-bench/src` checkout was clean at
-the stop; unrelated working-tree changes in that repository are not
-included in this Git hand-off. Do not commit them incidentally.
+[Прежнее сравнение Cyclic](research/cyclic-attention-v1/README.md) показывает, почему нужна отдельная проверка. На свежей панели заданных целей найдено 2 336 оптимумов L1000 против 1 833 у базовой модели из 3 200. Для L10 — 2 333 против 1 845. При свободном выборе нулевой цели Cyclic нашла 197 оптимумов L1000 и 200 L10 из 960, а Zero Graph — 833 и 821. В прежних 746 попытках улучшений открытых границ не было. Lane на свободной цели ещё не проверена. Сохранить Zero Graph как контроль для этой задачи. Новую границу u(K) из результатов Lane не заявлять.
 
-This repository intentionally excludes generated `artifacts/` from
-Git. The pushed code, pinned contracts and hand-off document do **not**
-carry the historical data tree. The original full archival tree was
-approximately 69 GiB and is now partly stored in the verified cold archives.
-The materialized resume kit above is the preferred transfer for current
-training. If reconstructing the old full research tree, keep paths
-relative to the repository root unchanged; in particular preserve
-`artifacts/compact-storage-v31/store.sqlite3` and its committed
-metadata, frozen banks, protected registry, source specs, native
-manifests, and old completed experiments. Do not export a live SQLite
-snapshot; the relevant training processes have stopped. The compact
-store is approximately 11.8 GB by itself and is necessary to reconstruct
-historical virtualized artifact paths through its common reader. A small
-checkpoint-only archive is **not** enough for a training restart; use the
-separate verified materialized resume kit. No destination installation or
-training restart has yet been performed.
+Проверенные математические находки хранятся отдельно в UnknotDB, локальная ветка `research/verified-knot-findings`, каталог `findings/`. Среди них kf340 (`findings/kf340.json`). Последний зафиксированный коммит этой ветки относится к предыдущему эксперименту Cyclic. Для каждого нового заявления проверять источник и дату старой границы, идентичность узла, полный путь, независимый replay и сертификат конечного нуля.
 
-For the second-week no-KL continuation, the essential distinction is:
+## Воспроизведение без обучения
 
-- Resume the full round-095 checkpoint, its data cursor, the frozen four
-  validation panels and final-test panel, and the interrupted-round receipts.
-- The current runner also explicitly reads the frozen F checkpoint/receipt,
-  current training REF, native and MAIN manifests, and source spec 203.
-  The three frozen training banks are `continuous-additive-f-bank-v59`,
-  `connected-learning-live-v33-prefix-v1/main-intake-005479-005482/bank`,
-  and `random-TRAIN-stream-v33-prefix-v1/window-003329-003332/bank`.
-  The ownership registry `rollout-ownership-v33-staged-001/registry.json`
-  verifies its pinned inputs and reconstructs protected state/group coverage;
-  all such dependencies and virtualized bank rows must be accessible.
-- D and E are small historical comparators, not the next optimizer state.
-  Old search outputs, previous source-generation windows, rejected candidates
-  and unrelated studies need not all be copied merely because they exist.
-  Preserve their original evidence on the old machine or archival storage.
-  The smaller kit passed an isolated read-only check on the old host;
-  repeat verification on the destination before launching recovery.
+В Git сохранены [исходные пары, задания, найденные пути и журналы](handoff/evidence-20261213/). Полные проверки также требуют локальных файлов из архива паузы, включая чекпойнты и банки данных. Восстанавливая архив, оставьте актуальную версию HANDOFF.md и истории переноса из Git.
 
-For archival recovery only, the remaining local artifacts may also be copied
-from the old Mac over SSH (replace the placeholder with its login/hostname).
-Combine the verified Drive archives to reconstruct the removed history;
-the following command alone is no longer a full historical transfer:
+Из корня rf-knots в исходном окружении Python 3.12.13, torch 2.13.0, NumPy 2.5.1, spherogram 2.4.1. Использовать доверенные локальные чекпойнты. Команды только читают данные.
 
-```bash
-# In the rf-knots checkout on the destination:
-git pull --ff-only origin main
-# Copy the ignored artifacts from the stopped original computer.
-# No --delete: preserve any existing destination evidence.
-rsync -a --progress OLD_MAC:~/projects/rf-knots/artifacts/ ./artifacts/
-# Verify the two critical full checkpoints.
-shasum -a 256 artifacts/F-no-KL-week-v2-recovery-v2/round-095/accepted.pt \
-  artifacts/paired-learning-E-F-comparison-v1/candidate-F.pt
+```sh
+set -o pipefail
+.venv/bin/python -I -B handoff/verify_pause_20261213.py | diff -u handoff/2026-12-13.json -
+.venv/bin/python -I -B handoff/verify_routes_20261213.py | diff -u handoff/routes-2026-12-13.json -
+shasum -a 256 -c handoff/rf-knots-pause-20261213.tar.gz.sha256
 ```
 
-Alternatively copy the tree via an external SSD. Use a destination
-with adequate disk headroom, preferably substantially above the
-16/12 GiB launch/runtime floors after copying. Do not use the Linux
-or macOS process IDs from the old machine to operate processes on the
-new machine. The original LaunchAgent plist is macOS-specific and
-contains old paths; do not replay it on another host.
+| Репозиторий | Состояние кода при паузе |
+|---|---|
+| rf-knots | `460583d56696ae0ab482eb421be11561d48aa237`, при старте серии `40388abb57a6193e48175afba371971a8d197d69` |
+| pgx-mcts-bench | `9aff7f731c39d934ef004d979d9bfb6a17555205` |
+| unknotdb, основной checkout | `88ab2713239a777a7f5e7a57d7c4a1165018b6e6` |
+| unknotdb, отдельная ветка находок | `39400e4fc8adc1d8c2a959dfd7df120298bf423a` |
 
-## Preflight before any recovery
-
-1. Verify hand-off JSON file hashes and the preserved first-week
-   hand-off, second-week STARTED, PROTOCOL and OS_EXIT.
-2. Reproduce the Python 3.12/Torch environment on the new host, including
-   sibling `pgx-mcts-bench/src` on PYTHONPATH. For the materialized kit use
-   ordinary reads; for a legacy CAS restore use the common compact reader,
-   not a destructive migration or mass restore.
-3. After data transfer, run the existing read-only input and full-state
-   preflight:
-
-```bash
-PYTHONDONTWRITEBYTECODE=1 .venv/bin/python scripts/no_kl_week_four_panels_v1.py verify-inputs
-PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=src:scripts:../pgx-mcts-bench/src \
-  .venv/bin/python scripts/no_kl_week_four_panels_v1.py check
-```
-
-   These verify the original inputs and restore full state in memory
-   without training. They are not recovery commands. Do not bypass
-   mismatching hashes, missing CAS files, or ownership/source checks.
-4. Implement/review a host-appropriate **new recovery** entrypoint
-   using original pinned `PROTOCOL.json` and `round-001/STARTED.json`,
-   retaining the frozen round selection and deadline; check no duplicate
-   worker. Do not point a fresh `launch` at the consumed namespace.
-   Only after the actual process and fresh round evidence are present
-   report training resumed.
-
-Historical E/F and KL/aux results are immutable; see research notes
-[568](research/568-E-F-comparison-completed-and-independently-verified.md)
-and [571](research/571-KL-aux-factorial-completed-and-verified.md).
-No native G resumption, old evaluation rerun, DB mutation or model
-promotion is part of this hand-off.
+**Локальный архив** `artifacts/rf-knots-pause-20261213.tar.gz` ([SHA-256](handoff/rf-knots-pause-20261213.tar.gz.sha256)) включает снимок кода восстановления и Lane на момент остановки, журналы и состояния серии, результаты, два исходных компактных архива и локальные изменения Git в двух инкрементальных bundle. Сначала проверить внешнюю сумму, распаковать в пустой временный каталог и там проверить `shasum -a 256 -c SHA256SUMS`. Восстановление требует исходных репозиториев, предков Git и окружения. Вложенные архивы в `inputs/` распаковывать отдельно в корни rf-knots и pgx-mcts-bench по [инструкции переноса](handoff/2026-12-12.md). Для .zst нужен декодер Zstandard. Поверх базовых данных перенести содержимое `rf-knots/` из снимка с проверкой конфликтов. Не заменять активное дерево целиком. Прежние команды запуска устарели. Облачные копии от 12 декабря не включают результаты 13 декабря. Полная миграция на чистую машину из этого снимка не проверялась.
